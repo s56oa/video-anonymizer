@@ -1,0 +1,265 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Video Anonymizer</title>
+<style>
+:root{--bg:#f3f4f5;--panel:#fff;--fg:#1c2024;--mut:#626a73;--line:#d9dde1;--acc:#0b6e75;--accfg:#fff;--face:#c93a3a;--plate:#a97700;--ok:#1c7a3e;--bad:#c93a3a;--stage:#15181b}
+@media (prefers-color-scheme:dark){:root{--bg:#1a1d20;--panel:#23272b;--fg:#e8eaec;--mut:#9aa3ac;--line:#373d43;--acc:#4db6bd;--accfg:#0d1719;--face:#ff7b7b;--plate:#f0c04a;--ok:#5fcf86;--bad:#ff7b7b;--stage:#0f1113}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+input[type=range]{-webkit-appearance:none;height:16px;background:transparent}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:var(--line)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;margin-top:-5px;border-radius:50%;background:var(--acc)}
+html,body{height:100%;margin:0}
+body{display:grid;grid-template-rows:auto 1fr;background:var(--bg);color:var(--fg);font:13px/1.45 -apple-system,system-ui,sans-serif;-webkit-user-select:none;cursor:default}
+button,select,input{font:inherit;color:inherit}
+button,select,input[type=number]{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:5px 10px}
+input[type=number]{width:56px;padding:5px 6px;-webkit-user-select:text}
+button:hover:not(:disabled){border-color:var(--acc)}button:disabled{opacity:.45}
+button.primary{background:var(--acc);border-color:var(--acc);color:var(--accfg);font-weight:600}
+:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+header{display:flex;align-items:center;gap:14px;padding:9px 14px;background:var(--panel);border-bottom:1px solid var(--line)}
+#title{min-width:0;flex:1}#title b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#title span{color:var(--mut)}
+nav{display:flex}nav button{border-radius:0;margin-left:-1px}nav button:first-child{border-radius:6px 0 0 6px}nav button:last-child{border-radius:0 6px 6px 0}
+nav button.on{background:var(--acc);color:var(--accfg);border-color:var(--acc)}
+main{display:grid;grid-template-columns:1fr 292px;min-height:0}
+section{min-width:0;min-height:0}
+aside{border-left:1px solid var(--line);background:var(--panel);padding:14px;overflow:auto;display:flex;flex-direction:column;gap:16px}
+h2{font-size:13px;margin:0 0 8px}
+.set{display:grid;grid-template-columns:1fr auto;gap:0 8px;margin-bottom:9px}.set output{font-variant-numeric:tabular-nums;color:var(--mut)}
+.set input{grid-column:1/-1;width:100%;margin:2px 0 0;accent-color:var(--acc)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.mut{color:var(--mut)}
+.stack{display:flex;flex-direction:column;gap:8px}
+#preview{display:grid;grid-template-rows:1fr auto;height:100%}
+#stage{position:relative;background:var(--stage);min-height:0;overflow:hidden}
+#pic{position:absolute;inset:12px;display:flex;align-items:center;justify-content:center}
+#wrap{position:relative;max-width:100%;max-height:100%}#wrap img{display:block}
+.box{position:absolute;border:2px solid;pointer-events:none}.box.face{border-color:#ff6b6b}.box.plate{border-color:#ffd24a}.box.held{border-width:1px}.box.cand{border-style:dashed;border-color:#7fe3ff}
+.box i{position:absolute;left:-2px;bottom:100%;font:600 11px/1.3 -apple-system,sans-serif;background:rgba(0,0,0,.72);color:#fff;padding:1px 4px;white-space:nowrap}
+#bar{padding:10px 14px 12px;background:var(--panel);border-top:1px solid var(--line)}
+#line{display:block;width:100%;height:30px;margin-bottom:2px}#seek{width:100%;margin:0 0 8px;accent-color:var(--acc)}
+#time{font-variant-numeric:tabular-nums;min-width:190px}
+.empty{display:flex;height:100%;align-items:center;justify-content:center;text-align:center;padding:24px}.empty div{max-width:440px}
+#labeling,#rating{height:100%;overflow:auto;padding:14px}
+#cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin:12px 0}
+.card{background:var(--panel);border:2px solid var(--line);border-radius:8px;overflow:hidden}
+.card.on{border-color:var(--acc)}
+.shot{position:relative;aspect-ratio:4/3;background:var(--stage)}.shot img{width:100%;height:100%;object-fit:contain;display:block}
+.wait{position:absolute;inset:0;display:grid;place-items:center;color:#aaa;font-size:12px}
+.body{padding:8px}.card .row button{flex:1;padding:4px 6px}
+.face-t{color:var(--face);font-weight:600}.plate-t{color:var(--plate);font-weight:600}
+button.yes.on{background:var(--ok);border-color:var(--ok);color:var(--panel)}button.no.on{background:var(--bad);border-color:var(--bad);color:var(--panel)}
+table{border-collapse:collapse;font-variant-numeric:tabular-nums;margin:6px 0 22px;background:var(--panel)}
+th,td{padding:5px 12px;border:1px solid var(--line);text-align:right}th{font-weight:600}tr.cur td{background:color-mix(in srgb,var(--acc) 16%,transparent);font-weight:600}
+#job progress{width:100%;height:8px;accent-color:var(--acc)}
+#toast{position:fixed;left:50%;top:64px;transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:9px 16px;border-radius:8px;max-width:70%;z-index:9}
+dialog{border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--fg);max-width:420px;padding:18px}dialog::backdrop{background:rgba(0,0,0,.4)}
+kbd{border:1px solid var(--line);border-radius:4px;padding:0 5px;font:inherit}
+</style></head><body>
+<header>
+  <button id="openBtn" data-i18n="w.open"></button>
+  <div id="title"><b data-i18n="w.no_video"></b><span></span></div>
+  <nav id="tabs"><button data-t="preview" class="on" data-i18n="w.tab_preview"></button><button data-t="labeling" data-i18n="w.tab_label"></button><button data-t="rating" data-i18n="w.tab_rate"></button></nav>
+  <select id="lang" data-i18n-aria="w.language"></select>
+</header>
+<main>
+  <section>
+    <div id="hello" class="empty"><div><h2 data-i18n="w.hello"></h2><p class="mut" data-i18n="w.hello_note"></p></div></div>
+    <div id="preview" hidden>
+      <div id="stage"><div id="pic"><div id="wrap"><img id="img" alt=""><div id="boxes"></div></div></div></div>
+      <div id="bar">
+        <canvas id="line" aria-hidden="true"></canvas>
+        <input type="range" id="seek" min="0" max="0" value="0" data-i18n-aria="w.seek">
+        <div class="row">
+          <button data-step="-30">−30</button><button data-step="-1">−1</button><button data-step="1">+1</button><button data-step="30">+30</button>
+          <span id="time" class="mut"></span>
+          <label><input type="checkbox" id="orig"> <span data-i18n="w.original"></span></label>
+          <label class="det"><input type="checkbox" id="showBoxes" checked> <span data-i18n="w.boxes"></span></label>
+          <label class="det"><input type="checkbox" id="showCands"> <span data-i18n="w.cands"></span></label>
+        </div>
+      </div>
+    </div>
+    <div id="labeling" hidden>
+      <div class="row">
+        <select id="fGroup" data-i18n-aria="w.group"><option value="cand" data-i18n="w.cands"></option><option value="plan" data-i18n="w.hidden_tracks"></option><option value="" data-i18n="w.all"></option></select>
+        <select id="fKind" data-i18n-aria="w.kind"><option value="" data-i18n="w.faces_plates"></option><option value="face" data-i18n="w.faces"></option><option value="plate" data-i18n="w.plates"></option></select>
+        <select id="fState" data-i18n-aria="w.state"><option value="none" data-i18n="w.unlabelled"></option><option value="" data-i18n="w.all_labels"></option><option value="true" data-i18n="w.right_ones"></option><option value="false" data-i18n="w.wrong_ones"></option></select>
+        <select id="fSort" data-i18n-aria="w.sort"><option value="order" data-i18n="w.random"></option><option value="desc" data-i18n="w.conf_desc"></option><option value="asc" data-i18n="w.conf_asc"></option><option value="frame" data-i18n="w.by_time"></option></select>
+        <span id="lCount" class="mut"></span><button id="importBtn" hidden data-i18n="w.import"></button>
+      </div>
+      <p class="mut" data-i18n="w.label_help"></p>
+      <div id="cards"></div>
+      <div class="row"><button id="prevPage" data-i18n="w.prev"></button><span id="pageNo"></span><button id="nextPage" data-i18n="w.next"></button></div>
+    </div>
+    <div id="rating" hidden>
+      <div class="row"><button id="evalBtn" class="primary" data-i18n="w.calc"></button><span id="evalNote" class="mut"></span></div>
+      <p class="mut" style="max-width:640px" data-i18n="w.rate_help"></p>
+      <div id="tables"></div>
+    </div>
+  </section>
+  <aside>
+    <div id="job" class="stack" hidden><h2 id="jobTitle"></h2><progress id="jobBar" max="1" value="0"></progress><span id="jobText" class="mut"></span><div><button id="cancelBtn" data-i18n="w.cancel_job"></button></div></div>
+    <div id="settings" hidden><h2 data-i18n="w.settings"></h2><div id="sliders"></div>
+      <div class="row"><label for="mode" data-i18n="w.mode"></label><select id="mode"><option value="pixelate" data-i18n="w.pixelate"></option><option value="mask" data-i18n="w.mask"></option></select><button id="resetBtn" data-i18n="w.defaults"></button></div>
+      <p id="stats" class="mut"></p></div>
+    <div id="renderBox" class="stack" hidden><h2 data-i18n="w.render"></h2><button id="renderBtn" class="primary" data-i18n="w.render_btn"></button><button id="revealBtn" data-i18n="w.reveal"></button><span id="outName" class="mut" style="word-break:break-all"></span></div>
+    <div id="detectBox" class="stack" hidden><h2 id="detTitle"></h2>
+      <div class="row"><label for="grid" data-i18n="w.cameras"></label><select id="grid"><option value="1x1" data-i18n="w.one"></option><option value="2x2" data-i18n="w.mosaic22"></option><option value="2x1" data-i18n="w.two_h"></option><option value="1x2" data-i18n="w.two_v"></option><option value="3x2" data-i18n="w.mosaic32"></option></select></div>
+      <div class="row"><button id="trialBtn" data-i18n="w.trial"></button><span data-i18n="w.from"></span><input type="number" id="tStart" min="0" value="0" data-i18n-aria="w.trial_start"><span>s,</span><input type="number" id="tLen" min="1" value="20" data-i18n-aria="w.trial_len"><span>s</span></div>
+      <button id="detectBtn" data-i18n="w.detect_btn"></button><span id="detNote" class="mut"></span></div>
+    <div id="outBox" class="stack" hidden><h2 data-i18n="w.out_dir"></h2><span id="outDir" class="mut" style="word-break:break-all"></span><div><button id="outBtn" data-i18n="w.change"></button></div></div>
+  </aside>
+</main>
+<div id="toast" role="status" hidden></div>
+<dialog id="ask"><p id="askText"></p><div class="row" style="justify-content:flex-end"><button id="askNo" data-i18n="w.no"></button><button id="askYes" class="primary" data-i18n="w.yes"></button></div></dialog>
+<script>
+'use strict';
+/* Every text comes from locales/<language>.json; elements name theirs in data-i18n. */
+const LANGS=__I18N__; let LANG='__LANG__', TXT=LANGS[LANG];
+const say=(k,v={})=>TXT[k].replace(/\{(\w+)\}/g,(m,x)=>x in v?v[x]:m);
+const $=id=>document.getElementById(id), api=()=>window.pywebview.api;
+const SL=[['face_conf',.1,.9,.01],['plate_conf',.1,.9,.01],['weak_conf',.1,.9,.01],['lead',0,30,1],['tail',0,30,1],['max_missed',0,60,1],['pad',0,1,.05],['cells',2,16,1]];
+const PAGE=24;
+const name=k=>say('w.one_'+k), dec=(x,d)=>x.toLocaleString(TXT._locale,{minimumFractionDigits:d,maximumFractionDigits:d});
+let V=null, DEF={}, S={}, n=0, tab='preview', line=null, cards=[], view=[], page=0, sel=0, running=false, toastT;
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};
+const num=x=>x.toLocaleString(TXT._locale);
+const clock=s=>{s=Math.max(0,s);const m=Math.floor(s/60);return m+':'+dec(s%60,1).padStart(4,'0')};
+const dur=s=>s<90?Math.ceil(s)+' s':Math.round(s/60)+' min';
+function toast(t){$('toast').textContent=t;$('toast').hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>$('toast').hidden=true,6000)}
+const fail=e=>toast(String((e&&e.message)||e));
+const ask=t=>new Promise(r=>{$('askText').textContent=t;const d=$('ask');d.showModal();const f=v=>{d.close();r(v)};$('askYes').onclick=()=>f(true);$('askNo').onclick=()=>f(false);d.oncancel=()=>r(false)});
+
+/* ---- state ---- */
+function videoTexts(){
+  $('detTitle').textContent=say(V&&V.detected?'w.detect_again':'w.detect');document.querySelector('#title b').textContent=V?V.name:say('w.no_video');
+  document.querySelector('#title span').textContent=V?say('w.video_info',{w:V.width,h:V.height,fps:num(Math.round(V.fps*100)/100),time:clock(V.duration)})+(V.trial?say('w.trial_info',{start:clock(V.start),len:clock(V.frames/V.fps)}):''):'';
+  if(V)$('detNote').textContent=say('w.detect_note',{time:dur(V.duration*V.fps/4.7)})}
+function apply(st){
+  DEF=st.defaults;V=st.video;shots.clear();$('outDir').textContent=st.output;$('hello').hidden=!!V;$('outBox').hidden=false;
+  $('detectBox').hidden=!V;$('settings').hidden=$('renderBox').hidden=!(V&&V.detected);
+  document.querySelectorAll('.det').forEach(e=>e.hidden=!(V&&V.detected));
+  if(!V){showTab('preview');return}
+  S={...V.settings};$('mode').value=S.mode;for(const [k] of SL)setSlider(k);
+  $('grid').value=V.grid.join('x');videoTexts();
+  $('detectBtn').className=V.detected?'':'primary';
+  $('outName').textContent=V.output_name;$('revealBtn').hidden=!V.rendered;$('importBtn').hidden=!V.importable;
+  $('seek').max=V.frames-1;n=Math.min(n,V.frames-1);$('seek').value=n;line=null;cards=[];rated=null;$('tables').replaceChildren();$('evalNote').textContent='';
+  showTab(V.detected?tab:'preview');lock();if(V.detected)refresh();
+}
+function lock(){for(const i of ['openBtn','renderBtn','detectBtn','trialBtn','outBtn','importBtn'])$(i).disabled=running}
+function showTab(t){tab=t;document.querySelectorAll('#tabs button').forEach(b=>{b.classList.toggle('on',b.dataset.t===t);b.disabled=!V||(b.dataset.t!=='preview'&&!V.detected)});
+  for(const i of ['preview','labeling','rating'])$(i).hidden=!V||i!==t;
+  if(!V)return;if(t==='preview'){draw();drawLine()}if(t==='labeling'&&V.detected&&!(cards.length&&cardsFor===JSON.stringify(S)))loadCards()}
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>showTab(b.dataset.t));
+async function open_(p){try{const st=await p;if(st){n=0;apply(st)}}catch(e){fail(e)}}
+
+/* ---- settings ---- */
+for(const [k,lo,hi,step] of SL){const d=el('div','set'),l=el('label'),o=el('output'),i=el('input');
+  l.dataset.i18n='w.s_'+k;i.type='range';i.id='s_'+k;l.htmlFor=i.id;o.id='o_'+k;i.min=lo;i.max=hi;i.step=step;d.append(l,o,i);$('sliders').append(d);
+  i.oninput=()=>{S[k]=+i.value;setSlider(k);changed()}}
+function setSlider(k){const i=$('s_'+k),f=V&&V.floors;if(f){if(k==='face_conf')i.min=f.face;if(k==='plate_conf')i.min=f.plate;if(k==='weak_conf')i.min=Math.max(f.face,f.plate)}
+  i.value=S[k];$('o_'+k).textContent=Number.isInteger(+i.step)?S[k]:dec(S[k],2)}
+let changeT;function changed(){clearTimeout(changeT);changeT=setTimeout(refresh,120);for(const t of document.querySelectorAll('tr.cur'))t.classList.remove('cur')}
+let busy=false,again=false;
+async function refresh(){ // one request at a time; the last settings win
+  if(busy){again=true;return}busy=true;
+  try{const r=await api().summary({...S});line=r.timeline;
+    $('stats').textContent=say('w.stats',{f:num(r.tracks.face),p:num(r.tracks.plate),cf:num(r.candidates.face),cp:num(r.candidates.plate)});
+    drawLine();draw();if(tab==='labeling')await loadCards(true)}catch(e){fail(e)}
+  busy=false;if(again){again=false;refresh()}}
+
+/* ---- preview ---- */
+let drawing=false,redraw=false,last=null;
+async function draw(){if(!V||tab!=='preview')return;const v=V;
+  $('time').textContent=say('w.position',{time:clock(V.start+n/V.fps),n:num(n),total:num(V.frames-1)});
+  if(drawing){redraw=true;return}drawing=true;
+  try{const r=await api().frame(n,{...S},$('orig').checked);if(v===V){last=r;$('img').src=r.img;await $('img').decode();fit();boxes()}}catch(e){fail(e)}
+  drawing=false;if(redraw){redraw=false;draw()}}
+function fit(){const i=$('img'),p=$('pic');if(!i.naturalWidth)return;const k=Math.min(p.clientWidth/i.naturalWidth,p.clientHeight/i.naturalHeight);i.style.width=i.naturalWidth*k+'px';i.style.height=i.naturalHeight*k+'px'}
+const pct=(d,b)=>{d.style.left=b.x*100+'%';d.style.top=b.y*100+'%';d.style.width=b.w*100+'%';d.style.height=b.h*100+'%'};
+function boxes(){const out=[];if(last)for(const b of last.boxes){if(b.cand?!$('showCands').checked:!$('showBoxes').checked)continue;
+  const d=el('div',`box ${b.kind} ${b.held?'held':''} ${b.cand?'cand':''}`);pct(d,b);
+  if(!b.held)d.append(el('i','',`${b.cand?'? ':''}${name(b.kind)} ${dec(b.conf,2)}`));out.push(d)}$('boxes').replaceChildren(...out)}
+function drawLine(){const c=$('line'),w=c.clientWidth,h=30,r=devicePixelRatio||1;if(!w)return;c.width=w*r;c.height=h*r;const g=c.getContext('2d');g.scale(r,r);if(!line)return;
+  const css=getComputedStyle(document.documentElement);[['face',2],['plate',17]].forEach(([k,y])=>{const a=line[k],s=w/a.length;g.fillStyle=css.getPropertyValue('--line');g.fillRect(0,y,w,11);g.fillStyle=css.getPropertyValue('--'+k);a.forEach((v,i)=>{if(v)g.fillRect(i*s,y,Math.max(1,s),11)})})}
+function go(f){n=Math.min(Math.max(0,f),V.frames-1);$('seek').value=n;draw()}
+$('seek').oninput=()=>go(+$('seek').value);$('line').onclick=e=>go(Math.round(e.offsetX/$('line').clientWidth*(V.frames-1)));
+document.querySelectorAll('[data-step]').forEach(b=>b.onclick=()=>go(n+ +b.dataset.step));
+$('orig').onchange=draw;$('showBoxes').onchange=$('showCands').onchange=boxes;window.onresize=()=>{fit();drawLine()};
+
+/* ---- labelling ---- */
+let cardsFor='';
+async function loadCards(keep){try{const key=JSON.stringify(S);cards=await api().cards({...S});cardsFor=key;filter(keep)}catch(e){fail(e)}}
+function filter(keep){const g=$('fGroup').value,k=$('fKind').value,st=$('fState').value,so=$('fSort').value;
+  view=cards.filter(c=>(!g||(g==='cand')===c.cand)&&(!k||c.kind===k)&&(!st||(st==='none'?c.label===null:String(c.label)===st)));
+  if(so!=='order')view.sort((a,b)=>so==='desc'?b.conf-a.conf:so==='asc'?a.conf-b.conf:a.frame-b.frame);
+  if(!keep){page=0;sel=0}showPage()}
+function counts(){const m=cards.filter(c=>c.label!==null),c=m.filter(c=>c.cand);$('lCount').textContent=say('w.counts',{shown:num(view.length),done:num(m.length),all:num(cards.length),cands:num(c.length)})}
+/* Each crop decodes a video frame, so only the shown page may wait for them: requests of pages already left would hold it up. */
+const shots=new Map(),SHOTS=480;let queue=[],loading=0;
+function loadShot(c,ok,bad){const key=[c.frame,c.stream,...c.box].join();const hit=shots.get(key);if(hit)ok(hit);else queue.push({c,key,ok,bad})}
+function pump(){while(loading<4&&queue.length){const {c,key,ok,bad}=queue.shift(),v=V;loading++;
+  api().crop(c.frame,c.stream,c.box).then(r=>{if(v===V){shots.set(key,r);if(shots.size>SHOTS)shots.delete(shots.keys().next().value)}ok(r)}).catch(bad).finally(()=>{loading--;pump()})}}
+function showPage(){queue=[];const pages=Math.max(1,Math.ceil(view.length/PAGE));page=Math.min(page,pages-1);const items=view.slice(page*PAGE,(page+1)*PAGE);sel=Math.min(sel,Math.max(0,items.length-1));
+  counts();$('pageNo').textContent=say('w.page',{n:page+1,total:pages});$('prevPage').disabled=!page;$('nextPage').disabled=page>=pages-1;
+  $('cards').replaceChildren(...items.map(card));pump();mark();if(!items.length)$('cards').append(el('p','mut',say('w.none_here')))}
+function card(c,i){const d=el('div','card'),shot=el('div','shot'),b=el('div','body'),h=el('div'),row=el('div','row');
+  h.append(el('span',c.kind+'-t',name(c.kind)),el('span','mut',' '+say('w.card',{conf:dec(c.conf,2),cam:c.stream+1,time:clock(V.start+c.frame/V.fps)})));
+  const y=el('button','yes',say('w.right')),no=el('button','no',say('w.wrong')),j=el('button','',say('w.show'));
+  y.onclick=()=>{sel=i;set(c,c.label===true?null:true)};no.onclick=()=>{sel=i;set(c,c.label===false?null:false)};j.onclick=()=>{n=c.frame;$('seek').value=n;if(c.cand)$('showCands').checked=true;showTab('preview')};
+  row.append(y,no,j);b.append(h,row);d.append(shot,b);d.onmousedown=()=>{sel=i;mark()};c.el=d;paint(c);
+  const note=el('span','wait',say('w.loading'));shot.append(note);
+  loadShot(c,r=>{const im=el('img');im.onload=()=>{const q=el('div','box '+c.kind),W=4,H=3,k=Math.min(W/im.naturalWidth,H/im.naturalHeight),w=im.naturalWidth*k,h=im.naturalHeight*k; // .shot is 4:3
+    pct(q,{x:((W-w)/2+r.x*w)/W,y:((H-h)/2+r.y*h)/H,w:r.w*w/W,h:r.h*h/H});shot.append(q)};im.src=r.img;note.replaceWith(im)},e=>{note.textContent=say('w.no_picture');fail(e)});return d}
+function paint(c){if(!c.el)return;c.el.querySelector('.yes').classList.toggle('on',c.label===true);c.el.querySelector('.no').classList.toggle('on',c.label===false)}
+function mark(){[...$('cards').children].forEach((d,i)=>d.classList.toggle('on',i===sel))}
+async function set(c,ok){const before=c.label;c.label=ok;paint(c);counts();mark();
+  try{const {el:_,order,label,...a}=c;await api().label({...S},a,ok)}catch(e){c.label=before;paint(c);counts();fail(e)}}
+function move(d){const k=view.slice(page*PAGE,(page+1)*PAGE).length;if(sel+d<0){if(page){page--;sel=PAGE-1;showPage()}}else if(sel+d>=k){if((page+1)*PAGE<view.length){page++;sel=0;showPage()}}else{sel+=d;mark()}
+  const e=$('cards').children[sel];if(e)e.scrollIntoView({block:'nearest'})}
+for(const i of ['fGroup','fKind','fState','fSort'])$(i).onchange=()=>filter();
+$('prevPage').onclick=()=>{page--;sel=0;showPage()};$('nextPage').onclick=()=>{page++;sel=0;showPage()};
+document.onkeydown=e=>{if(!V||$('ask').open||e.metaKey||e.ctrlKey||(e.target.matches&&e.target.matches('select,input:not([type=checkbox])')))return;const k=e.key.toLowerCase();
+  if(tab==='labeling'){const c=view[page*PAGE+sel];const v={p:true,y:true,n:false,u:null};if(k in v&&c){e.preventDefault();set(c,v[k]);if(k!=='u')move(1)}
+    const cols=getComputedStyle($('cards')).gridTemplateColumns.split(' ').length,m={arrowright:1,arrowleft:-1,arrowdown:cols,arrowup:-cols}[k];if(m){e.preventDefault();move(m)}}
+  if(tab==='preview'&&(k==='arrowright'||k==='arrowleft')){e.preventDefault();go(n+(k==='arrowright'?1:-1)*(e.shiftKey?30:1))}};
+$('importBtn').onclick=async()=>{try{const r=await api().import_labels();apply(r.state);toast(say('w.imported',{n:num(r.imported)}))}catch(e){fail(e)}};
+
+/* ---- thresholds ---- */
+let rated=null;
+$('evalBtn').onclick=async()=>{const b=$('evalBtn'),v=V;b.disabled=true;$('evalNote').textContent=say('w.calculating');
+  try{const r=await api().evaluate({...S});if(v===V){rated=r;tables()}}catch(e){fail(e)}$('evalNote').textContent='';b.disabled=false};
+function tables(){const r=rated,out=[];if(!r)return;
+  for(const k of ['face','plate']){const t=r.total[k],tb=el('table'),hd=el('tr');out.push(el('h2','',say(k==='face'?'w.faces':'w.plates')));
+    if(!t.true&&!t.false){out.push(el('p','mut',say('w.no_labels')));continue}
+    for(const x of ['th_conf','th_real','th_missed','th_false','th_boxes'])hd.append(el('th','',say('w.'+x)));hd.append(el('th'));tb.append(hd);
+    for(const w of r.rows[k]){const tr=el('tr',w.current?'cur':'');for(const x of [dec(w.conf,2),say('w.n_of',{n:w.real,total:t.true}),t.true-w.real,say('w.n_of',{n:w.false,total:t.false}),num(w.boxes)])tr.append(el('td','',x));
+      const td=el('td'),u=el('button','',say('w.use'));u.onclick=()=>{S[k+'_conf']=w.conf;setSlider(k+'_conf');changed();toast(say('w.used',{what:say('w.s_'+k+'_conf'),conf:dec(w.conf,2)}))};td.append(u);tr.append(td);tb.append(tr)}
+    const now=r.rows[k].find(w=>w.current);if(now&&now.real===t.true&&now.false===t.false)out.push(el('p','mut',say('w.only_hidden')));out.push(tb)}
+  $('tables').replaceChildren(...out)}
+
+/* ---- jobs ---- */
+async function launch(f){try{let r=await f(false);if(r.confirm){if(!await ask(r.confirm))return;r=await f(true)}if(r.started)poll()}catch(e){fail(e)}}
+const grid=()=>$('grid').value.split('x').map(Number);
+$('detectBtn').onclick=()=>launch(c=>api().start_detect({...S},grid(),null,c));
+$('trialBtn').onclick=()=>launch(c=>api().start_detect({...S},grid(),{start:+$('tStart').value||0,limit:+$('tLen').value||20},c));
+$('renderBtn').onclick=()=>launch(c=>api().start_render({...S},c));
+$('cancelBtn').onclick=async()=>{if(await ask(say('w.ask_cancel')))api().cancel()};
+async function poll(){running=true;lock();$('job').hidden=false;
+  for(;;){let j;try{j=await api().job()}catch(e){fail(e);break}
+    if(!j.running){if(j.error)toast(say('w.failed',{error:j.error}));else if(j.cancelled)toast(say('w.cancelled'));else if(j.result)toast(j.result.kind==='render'?say('w.rendered',{name:j.result.name}):say('w.detected'));if(j.result&&j.result.missing)await ask(say('w.incomplete',{s:dec(j.result.missing,1)}));break}
+    $('jobTitle').textContent=say(j.what==='detect'?'w.detect':'w.render');$('jobBar').value=Math.min(1,j.done/j.total);
+    $('jobText').textContent=j.fps?say('w.progress',{done:num(j.done),total:num(j.total),fps:dec(j.fps,1),eta:dur(j.eta)}):say('w.preparing');
+    await new Promise(r=>setTimeout(r,500))}
+  running=false;$('job').hidden=true;$('jobBar').value=0;lock();try{const keep=n;apply(await api().state());go(keep)}catch(e){fail(e)}}
+
+$('openBtn').onclick=()=>open_(api().choose_video());$('outBtn').onclick=()=>open_(api().choose_output());$('revealBtn').onclick=()=>api().reveal().catch(fail);
+$('mode').onchange=()=>{S.mode=$('mode').value;changed()};$('resetBtn').onclick=()=>{S={...DEF};$('mode').value=S.mode;for(const [k] of SL){setSlider(k);S[k]=+$('s_'+k).value}changed()};
+
+/* ---- language ---- */
+function translate(){document.documentElement.lang=LANG;
+  for(const e of document.querySelectorAll('[data-i18n]'))e.replaceChildren(...say(e.dataset.i18n).split(/\[(\w)\]/).map((x,i)=>i%2?el('kbd','',x):x)); // [K] is a key
+  for(const e of document.querySelectorAll('[data-i18n-aria]'))e.setAttribute('aria-label',say(e.dataset.i18nAria));
+  videoTexts();for(const [k] of SL)if(V)setSlider(k);if(V&&V.detected){refresh();if(cards.length)showPage();tables()}else draw()}
+for(const c in LANGS){const o=el('option','',LANGS[c]._name);o.value=c;$('lang').append(o)}$('lang').value=LANG;
+$('lang').onchange=()=>{LANG=$('lang').value;TXT=LANGS[LANG];translate();api().set_language(LANG).catch(fail)};
+translate();showTab('preview');window.addEventListener('pywebviewready',()=>open_(api().start()));
+</script></body></html>

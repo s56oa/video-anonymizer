@@ -1,0 +1,45 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: macos-latest  # Apple Silicon
+    timeout-minutes: 30
+    env:
+      HOMEBREW_NO_AUTO_UPDATE: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install ffmpeg and uv
+        run: brew install ffmpeg uv
+      - name: Install dependencies
+        run: uv sync --locked
+      - name: Check that a video can be encoded in hardware
+        run: |
+          if ! ffmpeg -v error -f lavfi -i testsrc2=duration=0.3:size=320x240:rate=10 -c:v hevc_videotoolbox -pix_fmt yuv420p -f null -; then
+            echo "::warning::No hardware HEVC encoder on this runner: the end-to-end tests are SKIPPED. Run them on a real Mac before a release."
+          fi
+      - name: Run the tests
+        run: uv run --locked pytest -q -rs
+      - name: Build the package
+        run: uv build
+      - name: Check that the built package starts and contains its data files
+        run: |
+          uv venv -q "$RUNNER_TEMP/clean"
+          uv pip install -q --python "$RUNNER_TEMP/clean" dist/*.whl
+          cd "$RUNNER_TEMP"
+          clean/bin/video-anonymizer --version
+          clean/bin/python -c "from video_anonymizer import i18n; from video_anonymizer.gui import app; assert {'en', 'sl'} <= set(i18n.languages())"

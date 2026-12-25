@@ -1,0 +1,23 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+models/
+output/
+sample_videos/
+.DS_Store
+zasebno/
+*_review_PRIVATE/
+*_labels.json
+*.project.json
+*.detections.npz
+*.part
+# recordings and model weights, wherever they are
+*.mp4
+*.mov
+*.mkv
+*.m4v
+*.pt
+*.onnx
+*.mlpackage/
+.claude/settings.local.json

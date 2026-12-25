@@ -1,0 +1,46 @@
+[project]
+name = "video-anonymizer"
+version = "0.1.0"
+description = "Blur faces and license plates in video, accelerated on Apple Silicon"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.11"
+dependencies = [
+    "coremltools>=9.0",
+    "numpy>=2.4.6",
+    "onnxruntime>=1.31.0",
+    "open-image-models>=0.6.0",
+    "opencv-python-headless>=5.0.0.93",
+    "pillow>=13.0.0",
+    "pywebview>=6.2.1 ; sys_platform == 'darwin'",
+]
+
+[project.scripts]
+video-anonymizer = "video_anonymizer.cli:main"
+
+[project.urls]
+Repository = "https://github.com/s56oa/video-anonymizer"
+Issues = "https://github.com/s56oa/video-anonymizer/issues"
+Changelog = "https://github.com/s56oa/video-anonymizer/blob/main/CHANGELOG.md"
+
+[dependency-groups]
+bench = [
+    "coremltools>=9.0",
+    "dill>=0.4.1",
+    "onnx>=1.23.2",
+    "onnxslim>=0.1.98",
+    "ultralytics>=8.4.188",
+]
+dev = ["pytest>=8"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/video_anonymizer"]
+
+[tool.uv]
+# ultralytics (bench group) depends on opencv-python, which shares the cv2/ directory with opencv-python-headless;
+# installing/removing one breaks the other. Keep only the headless build.
+exclude-dependencies = ["opencv-python"]
