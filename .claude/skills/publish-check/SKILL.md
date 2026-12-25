@@ -1,6 +1,6 @@
 ---
 name: publish-check
-description: Pre-publication checklist for putting this project on GitHub or sharing it (licences, unblurred personal data, ignored files, MIT feasibility). Use when the user wants to publish, open-source, push to GitHub, share a folder, or asks about licences/dependencies.
+description: Checklist for pushing this project to its public GitHub repository, making a release, or sharing files from it (unblurred personal data, private history, licences, CI). Use when the user wants to publish, push, release a new version, share a folder, check the state on GitHub, or asks about licences/dependencies.
 ---
 
 # Publish / share checklist
@@ -18,19 +18,26 @@ These contain real faces/plates and must stay out of a repo and out of shared fo
 - Model weights are not in the repo and have their own terms: face weights derive from Ultralytics (repo GPL-3.0, upstream AGPL-3.0; WIDER FACE terms unchecked); plate weights have no stated terms and a YOLOv9 (GPL-3.0) lineage. Do not commit weights; document where users get them and under which terms.
 - `bench/bench.py` and `bench/review.py` import the AGPL `ultralytics` package: both are marked as such in their header; keep that. `faces2.py`/`profile.py` do not import it.
 - `ffmpeg` is only run as a subprocess (Homebrew build is GPL); do not bundle it.
-- The user chose MIT and adds the `LICENSE` file on GitHub themself; do not create it.
+- Own code is MIT (`LICENSE`, added by the user).
 
-## 4. Repo hygiene
-- Untracked files that are not part of the project must not slip in: list `git status --short` and add by explicit path, never `git add -A`.
-- Commits up to 2026-12-25 carry the author's private e-mail, and old versions contain sample file names with a place. Prefer publishing one fresh commit from a separate branch with the GitHub `noreply` address, and keep the local history local:
-  ```bash
-  git branch public "$(git -c user.name='<name>' -c user.email='<id+login>@users.noreply.github.com' commit-tree 'main^{tree}' -m 'Initial public release')"
-  git push <remote> public:main
-  ```
-  Afterwards `git log --format='%ae %ce' public` must show only the noreply address. `commit-tree` does not touch the working tree. New work must then continue on top of `public`: never push or merge the old `main`. Pushing is always the user's explicit decision.
-- The GitHub repository must be created empty (no README, licence or .gitignore), otherwise the first push is rejected. `LICENSE` is added after it.
-- Run `uv run pytest -q` in a clean copy of the tracked files, and make sure `uv.lock` is committed.
-- Repository: `https://github.com/s56oa/video-anonymizer` (the user creates it empty). They were given steps for a GPG signing key; `git commit-tree` ignores `commit.gpgsign`, so sign the clean commit with `-S` and check it with `git verify-commit public`. Before pushing, show them what becomes public (also `CLAUDE.md`, `TODO.md`, `.claude/skills/`; they were told and have not objected).
-- Keep the disclaimer that detection is imperfect and does not guarantee GDPR compliance.
-- After the first push: check in the CI run whether the end-to-end tests ran or were skipped (warning about the HEVC encoder); enable private vulnerability reporting, which `SECURITY.md` relies on. Before a release run all tests on this Mac, set the date in `CHANGELOG.md` and keep the version equal in `pyproject.toml` and `__init__.py`.
+## 4. Commit and push
+The project is public: `https://github.com/s56oa/video-anonymizer`.
+- Work on the local branch `public`; push with `git push origin public:main`. The local branch `main` is the old private history (private e-mail, sample names with places): never push, merge or cherry-pick from it.
+- A push cannot really be taken back: commit and push only after the user's explicit yes, each time. Show them what is new in public, including `CLAUDE.md`, `TODO.md` and `.claude/skills/`.
+- Untracked files that are not part of the project must not slip in: look at `git status --short` and add by explicit path or `git add -u`, never `git add -A`.
+- Before pushing: `git log --format='%h %ae %ce %G?' origin/main..public` must show only noreply addresses (GitHub's or the attribution's) and `G`. Signing uses the user's GPG key and may open a passphrase window for them.
+- If the user edited something on GitHub, `git fetch` and `git merge --ff-only origin/main` first. Force pushes and deletion of `main` are blocked by a ruleset on purpose.
 - Pictures in the docs (`docs/images/`) come only from drawn scenes, never from real footage, not even anonymized.
+- Keep the disclaimer that detection is imperfect and does not guarantee GDPR compliance.
+
+## 5. CI
+- Check with `gh run list --limit 3` and `gh run view <id>`. The tests that encode video are skipped there on purpose (`SKIP_VIDEOTOOLBOX=1`: ffmpeg with VideoToolbox hung on GitHub's virtual Macs), so a green run does not cover them: run `uv run pytest -q` on this Mac before every push that touches code.
+- "The job was not acquired by Runner" means that GitHub had no free Mac: `gh run rerun <id>`.
+
+## 6. Release
+1. All tests pass on this Mac.
+2. Same version in `pyproject.toml` and `src/video_anonymizer/__init__.py`, then `uv lock`; date and entries in `CHANGELOG.md`.
+3. Show the user the release text and get their yes.
+4. Commit, push, wait for green CI on that commit.
+5. `git tag -s v<version> -m "..."`, `git push origin v<version>`, `gh release create v<version> --verify-tag --prerelease --title ... --notes-file ...` (0.1.0 was a pre-release; ask when to drop that flag).
+6. Check that the commit and tag are Verified and the release page opens. Never move a published tag: make a new version.

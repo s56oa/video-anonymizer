@@ -5,7 +5,7 @@ Stanje na 2026-12-25. Prioritete: **P0** zasebnost/pravilnost, **P1** meritve in
 ## Naslednji koraki (priporočen vrstni red)
 1. Dokončati označevanje kandidatov v oknu in skupaj izbrati pragova (P1-1).
 2. Označiti okvirje za priklic na vzorcu sličic (P1-2).
-3. Objaviti na GitHubu po skillu `publish-check`: potrebna sta prazen repozitorij in naslov `noreply` (P2-9).
+3. Časovna omejitev za obešen `ffmpeg` z jasno napako (P2-9).
 4. Boljše povezovanje sledi (P1-3), nato ponovno oceniti `--min-hits`.
 
 ## P0: zasebnost in pravilnost
@@ -76,7 +76,7 @@ Stanje na 2026-12-25. Prioritete: **P0** zasebnost/pravilnost, **P1** meritve in
 ## P3: kakovost kode in izkušnja
 - [ ] Razdeliti `pipeline.py` (`anonymize`, `detect_pass`, `render_pass`) v manjše enote; `cli.py`: odpraviti `__import__` v `tune`.
 - [ ] Linter in oblikovalnik (npr. ruff) v `pyproject.toml`; tipi (mypy/pyright).
-- [ ] CI (GitHub Actions) za teste, ki ne potrebujejo VideoToolbox; e2e testi so označeni s preskokom.
+- [x] CI (GitHub Actions) za teste, ki ne potrebujejo VideoToolbox (2026-12-25); testi s kodiranjem so tam preskočeni.
 - [ ] HTML pregled: avtomatski test v brskalniku (zdaj samo razčlenitev JS in izris s stubbed DOM; uporabnik ga je dejansko uporabil za označevanje 583 sledi, torej deluje na vzorcu). Možnost označevanja s tipkovnico, hiter pregled "naslednja neoznačena".
 - [ ] `tune` izpis kot tabela/JSON (`--json`) in grafi pragov.
 - [ ] Predogledni video z okvirji namesto posameznih sličic (možnost iz prvega vprašalnika).
