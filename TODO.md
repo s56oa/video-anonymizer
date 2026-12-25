@@ -60,13 +60,15 @@ Stanje na 2026-12-25. Prioritete: **P0** zasebnost/pravilnost, **P1** meritve in
 
 ## P2-9: licence in objava
 - [x] **Izbrati licenco** (2026-12-25): MIT.
-- [ ] Dodati datoteko `LICENSE` na GitHubu (naredi uporabnik). Glej [Licence in odvisnosti](docs/tehnicna-dokumentacija.md#licence-in-odvisnosti).
+- [x] Dodati datoteko `LICENSE` na GitHubu. Glej [Licence in odvisnosti](docs/tehnicna-dokumentacija.md#licence-in-odvisnosti).
 - [ ] **Uteži za obraze** (izvor Ultralytics, repozitorij kaže GPL-3.0, Ultralytics sam AGPL-3.0, WIDER FACE pogoji nepreverjeni): preveriti ali nadomestiti z modelom, ki ga lahko brez težav priporočate ali deliti (npr. lastno učenje z dovoljenimi podatki, ali drug model).
 - [ ] **Uteži za tablice** (`open-image-models`: ni pogojev za uteži, YOLOv9 je GPL-3.0): razjasniti pri avtorju ali zamenjati.
 - [x] `bench/bench.py` in `bench/review.py` uvažata AGPL `ultralytics`: v glavi označeni (2026-12-25).
 - [x] Lokalni `git init` in prvi commit (2026-12-25), `uv.lock` je vključen.
 - [x] CI, `SECURITY.md`, `CHANGELOG.md`, slika okna na narisanem posnetku (2026-12-25).
-- [ ] Po prvem zagonu CI preveriti, ali so E2E testi tekli ali bili preskočeni.
+- [x] Objava na GitHubu (2026-12-25), licenca MIT dodana.
+- [x] CI: E2E testi na navideznem Macu obvisijo, zato so tam preskočeni.
+- [ ] Program ob obešenem `ffmpeg` čaka neomejeno: dodati časovno omejitev brez napredka z jasno napako.
 - [ ] Vklopiti zasebno prijavo ranljivosti na GitHubu (nanjo se sklicuje `SECURITY.md`), nato izdaja v0.1.0.
 - [x] Angleški `README.md`, `CONTRIBUTING.md`, predloga za prijavo napak z opozorilom o zasebnosti (2026-12-25).
 

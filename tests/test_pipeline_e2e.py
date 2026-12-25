@@ -1,5 +1,6 @@
 import functools
 import json
+import os
 import shutil
 import subprocess
 import threading
@@ -17,8 +18,10 @@ from video_anonymizer.pipeline import Options, _meta, anonymize
 
 @functools.cache
 def have_hevc_vt():
-    """Encodes a few frames: a virtual machine can list the encoder and still have no hardware behind it."""
-    if not shutil.which("ffmpeg"):
+    """Encodes a few frames: a virtual machine can list the encoder and still have no hardware behind it.
+
+    SKIP_VIDEOTOOLBOX=1 is for GitHub's virtual Macs, where this short trial passes but longer runs hang for good."""
+    if os.environ.get("SKIP_VIDEOTOOLBOX") or not shutil.which("ffmpeg"):
         return False
     return subprocess.run(["ffmpeg", "-v", "error", "-f", "lavfi", "-i", "testsrc2=duration=0.3:size=320x240:rate=10",
                            "-c:v", "hevc_videotoolbox", "-pix_fmt", "yuv420p", "-f", "null", "-"],

@@ -325,7 +325,7 @@ uv run pytest tests/test_pipeline_e2e.py::test_frame_count_mismatch_refuses_to_w
 
 E2E testi zahtevajo `ffmpeg` z delujočim `hevc_videotoolbox` (poskusno kodirajo nekaj sličic), sicer se preskočijo. Detektorji so v testih nadomeščeni z lažnimi razredi (parameter `detectors` v `anonymize`), prave modele tako uporabljajo samo ročni zagoni.
 
-**CI** (`.github/workflows/tests.yml`) ob vsakem potisku na `main` in ob vsakem PR na Macu z Apple Silicon zažene teste, izdela paket in ga preizkusi v praznem okolju. Če navidezni Mac nima strojnega kodirnika HEVC, to izpiše kot opozorilo in E2E teste preskoči. Pred izdajo jih zato vedno zaženite tudi lokalno.
+**CI** (`.github/workflows/tests.yml`) ob vsakem potisku na `main` in ob vsakem PR na Macu z Apple Silicon zažene teste, izdela paket in ga preizkusi v praznem okolju. Teste, ki kodirajo video, tam preskoči (`SKIP_VIDEOTOOLBOX=1`) in to izpiše kot opozorilo: na GitHubovih navideznih Macih je `ffmpeg` z VideoToolbox obvisel, prvi zagon CI pa je potekel po 30 minutah. Pred izdajo zato vedno zaženite vse teste na pravem Macu.
 
 Mutacijski preizkus: ključavnica, prekrivanje oken, čiščenje `.part` in razširitev pred prvo zaznavo so bili namerno pokvarjeni; testi so vsakič padli.
 

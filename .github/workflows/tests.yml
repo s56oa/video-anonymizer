@@ -16,9 +16,10 @@ concurrency:
 jobs:
   test:
     runs-on: macos-latest  # Apple Silicon
-    timeout-minutes: 30
+    timeout-minutes: 15
     env:
       HOMEBREW_NO_AUTO_UPDATE: "1"
+      SKIP_VIDEOTOOLBOX: "1"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -27,11 +28,8 @@ jobs:
         run: brew install ffmpeg uv
       - name: Install dependencies
         run: uv sync --locked
-      - name: Check that a video can be encoded in hardware
-        run: |
-          if ! ffmpeg -v error -f lavfi -i testsrc2=duration=0.3:size=320x240:rate=10 -c:v hevc_videotoolbox -pix_fmt yuv420p -f null -; then
-            echo "::warning::No hardware HEVC encoder on this runner: the end-to-end tests are SKIPPED. Run them on a real Mac before a release."
-          fi
+      - name: Say what is not tested here
+        run: echo "::warning::The tests that encode video are SKIPPED here, because VideoToolbox hangs on GitHub's virtual Macs. Run 'uv run pytest -q' on a real Mac before a release."
       - name: Run the tests
         run: uv run --locked pytest -q -rs
       - name: Build the package

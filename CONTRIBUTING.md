@@ -8,7 +8,7 @@ Do not attach or commit videos, frames, crops, `*_review_PRIVATE/` folders or an
 uv sync
 uv run pytest -q
 ```
-The tests need no models. End-to-end tests need `ffmpeg` with `hevc_videotoolbox` and are skipped without it. GitHub Actions runs the tests on every pull request, but its virtual Macs may not have the hardware encoder, so run them on your own Mac as well.
+The tests need no models. End-to-end tests need `ffmpeg` with `hevc_videotoolbox` and are skipped without it. GitHub Actions runs the tests on every pull request, but skips those that encode video, because VideoToolbox hangs on its virtual Macs. Run all of them on your own Mac before you open a pull request.
 
 After a change to the desktop window, also click through the real window: `.claude/skills/gui-window/` has a script for that and the known pitfalls.
 
