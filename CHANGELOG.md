@@ -2,7 +2,7 @@
 
 Versions follow [Semantic Versioning](https://semver.org). Until 1.0, options and file formats may change between minor versions.
 
-## 0.1.0 (unreleased)
+## 0.1.0 (2026-12-25)
 First public version.
 
 ### Features

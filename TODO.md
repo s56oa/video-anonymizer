@@ -69,7 +69,8 @@ Stanje na 2026-12-25. Prioritete: **P0** zasebnost/pravilnost, **P1** meritve in
 - [x] Objava na GitHubu (2026-12-25), licenca MIT dodana.
 - [x] CI: E2E testi na navideznem Macu obvisijo, zato so tam preskočeni.
 - [ ] Program ob obešenem `ffmpeg` čaka neomejeno: dodati časovno omejitev brez napredka z jasno napako.
-- [ ] Vklopiti zasebno prijavo ranljivosti na GitHubu (nanjo se sklicuje `SECURITY.md`), nato izdaja v0.1.0.
+- [x] GitHub: zasebna prijava ranljivosti, zaščita veje `main` (brez brisanja in prepisovanja), oznake (2026-12-25).
+- [x] Izdaja v0.1.0 (2026-12-25).
 - [x] Angleški `README.md`, `CONTRIBUTING.md`, predloga za prijavo napak z opozorilom o zasebnosti (2026-12-25).
 
 ## P3: kakovost kode in izkušnja
